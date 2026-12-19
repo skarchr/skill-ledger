@@ -15,6 +15,20 @@ import (
 
 var testUUIDV4Pattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`)
 
+func TestVersionFlagPrintsStampedVersionWithoutConfig(t *testing.T) {
+	setXDG(t, t.TempDir())
+	previous := version
+	version = "v1.2.3"
+	t.Cleanup(func() { version = previous })
+	var out, errOut bytes.Buffer
+	if code := Run(context.Background(), []string{"--version"}, &out, &errOut, nil); code != 0 {
+		t.Fatalf("code = %d, stderr = %s", code, errOut.String())
+	}
+	if got := out.String(); got != "skle version v1.2.3\n" {
+		t.Fatalf("output = %q", got)
+	}
+}
+
 func TestStatusJSONContract(t *testing.T) {
 	root := t.TempDir()
 	setXDG(t, root)

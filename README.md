@@ -40,13 +40,15 @@ Skill Ledger supports macOS and Linux. Install the binary with Go 1.26 or newer:
 go install github.com/skarchr/skill-ledger/cmd/skle@latest
 ```
 
+`@latest` installs the newest tagged release. Replace it with a version such as `@v0.1.0` to pin one, or with `@main` for unreleased changes. Prebuilt archives for macOS and Linux on amd64 and arm64 are attached to each [GitHub release](https://github.com/skarchr/skill-ledger/releases), with a `checksums.txt` file. Run `skle --version` to see which version you have.
+
 To build this checkout instead:
 
 ```sh
 go build -o skle ./cmd/skle
 ```
 
-Git 2.39 or newer is needed at runtime for Git-backed imports. The installed program is a single binary; Git is its only external runtime dependency. Release archives are built for macOS and Linux on amd64 and arm64.
+Git 2.39 or newer is needed at runtime for Git-backed imports. The installed program is a single binary; Git is its only external runtime dependency.
 
 ## Configure your machine
 
@@ -173,15 +175,9 @@ Git sources use full repository mirrors under the cache directory. Mirrors inclu
 
 Backup expiration is opportunistic, as described above. Use cache purge for immediate local cleanup. Removing or purging data does not erase upstream repositories, the history of a ledger committed to Git, other machines, or filesystem/system backups. If a package contains personal data, account for those copies in your retention and erasure process.
 
-## Develop and release
+## Contributing
 
-```sh
-go test ./...
-go vet ./...
-make release
-```
-
-`make release` writes four archives under `dist/`, one for each supported OS and architecture pair. The GitHub Actions workflow runs tests and the release build on version tags.
+Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build and test your changes.
 
 ## License
 

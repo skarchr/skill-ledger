@@ -78,6 +78,7 @@ func (a *app) root() *cobra.Command {
 	root := &cobra.Command{
 		Use:           "skle",
 		Short:         "Track and sync portable agent skills",
+		Version:       Version(),
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
