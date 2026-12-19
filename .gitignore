@@ -1,0 +1,6 @@
+/skle
+/dist/
+/coverage.out
+.DS_Store
+/skillledger
+.claude/*.local.md
