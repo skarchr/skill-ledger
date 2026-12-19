@@ -175,6 +175,10 @@ Git sources use full repository mirrors under the cache directory. Mirrors inclu
 
 Backup expiration is opportunistic, as described above. Use cache purge for immediate local cleanup. Removing or purging data does not erase upstream repositories, the history of a ledger committed to Git, other machines, or filesystem/system backups. If a package contains personal data, account for those copies in your retention and erasure process.
 
+## How it was built
+
+Skill Ledger is developed with the help of AI coding agents, including OpenAI Codex and Claude Code. The maintainer directs the design and decides what is merged, and changes are checked by the project's test suite.
+
 ## Contributing
 
 Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build and test your changes.
