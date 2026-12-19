@@ -6,6 +6,8 @@ Agent skills often end up copied into separate directories for Codex, Claude Cod
 
 Skill Ledger gives those skills one portable home: a directory you can put in Git alongside your dotfiles. It imports local or Git-hosted skill packages, records their source and content hash, checks for updates, and links the ledger copies into the skill directories you choose. The ledger works offline after import, so a cloned ledger can be synced on a new machine without contacting the original sources.
 
+![The skle dashboard: skills with their state, source and adoption, and details for the highlighted skill](docs/screenshots/dashboard.png)
+
 ## Quick start
 
 1. [Install](#install) `skle`.
@@ -106,6 +108,8 @@ The ledger holds the skill packages. Targets receive symlinks to those packages,
 
 By default, every skill is selected for every enabled target; the TUI lets you choose targets per skill on this machine. If multiple selected skills have the same original name, sync blocks until you deselect the competing copies for that target in the TUI. Imports still succeed. Sync will not replace unrelated files, directories, or links already at a target path.
 
+![Choosing which tools adopt a skill in the terminal interface](docs/screenshots/adoption.png)
+
 ### Check and update
 
 ```sh
@@ -116,6 +120,8 @@ skle update my-skill --yes     # Update a specific import.
 ```
 
 `check` reports source changes. If you edited an imported ledger copy, its state becomes `diverged` and a normal update will not overwrite it. To replace it deliberately, review `skle update --overwrite-diverged` and then run `skle update --overwrite-diverged --yes`. The previous copy is saved in machine-local state for undo. It becomes eligible for cleanup after seven days and is deleted on the next ledger inspection (`status`, `check`, `plan`, or a TUI refresh). There is no background cleanup process, so idle machines can retain backups longer. The TUI offers a restore action while an unexpired backup exists.
+
+![Reviewing an update for a Git-sourced skill before applying it](docs/screenshots/update-confirm.png)
 
 `status`, `check`, and `plan` accept `--json` for scripting. Their JSON has `schema_version`, `command`, `result`, and ordered `diagnostics`. Exit codes are 0 for success, 1 for an operational failure, 2 for invalid input or a conflict, and 3 when `check` or `plan` finds pending changes. CLI mutations show a preview and require `--yes`.
 
@@ -186,3 +192,5 @@ Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md
 ## License
 
 Skill Ledger is licensed under the [MIT License](LICENSE).
+
+Skill Ledger is provided "as is", without warranty of any kind, and you use it at your own risk. It creates, replaces, and removes files and links in the directories you configure. Review each preview before confirming, and keep your ledger in Git or another backup so you can recover from mistakes or bugs. See the license for the full terms.
