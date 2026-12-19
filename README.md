@@ -42,7 +42,13 @@ Skill Ledger supports macOS and Linux. Install the binary with Go 1.26 or newer:
 go install github.com/skarchr/skill-ledger/cmd/skle@latest
 ```
 
-`@latest` installs the newest tagged release. Replace it with a version such as `@v0.1.0` to pin one, or with `@main` for unreleased changes. Prebuilt archives for macOS and Linux on amd64 and arm64 are attached to each [GitHub release](https://github.com/skarchr/skill-ledger/releases), with a `checksums.txt` file. Run `skle --version` to see which version you have.
+`@latest` installs the newest tagged release. Replace it with a version such as `@v0.1.0` to pin one, or with `@main` for unreleased changes. Run `skle --version` to see which version you have.
+
+Without Go, download the archive for your platform from a [GitHub release](https://github.com/skarchr/skill-ledger/releases), check it against `checksums.txt`, and put the extracted `skle` binary in a directory on your `PATH`. Archives are available for macOS and Linux on amd64 and arm64. The macOS binaries are not notarized, so if you downloaded the archive with a browser, clear the quarantine flag before the first run:
+
+```sh
+xattr -d com.apple.quarantine skle
+```
 
 To build this checkout instead:
 
@@ -102,8 +108,6 @@ skle plan
 skle apply --yes
 ```
 
-Manifest schema v2 records original folder names. Existing v1 ledgers remain readable and are upgraded on the next manifest change; existing folders and links keep their names. Older versions of Skill Ledger cannot read v2 manifests.
-
 The ledger holds the skill packages. Targets receive symlinks to those packages, so you maintain one copy. Skills with the same source folder name can coexist in the ledger: additional copies receive names such as `my-skill-2` and `my-skill-3`. Target symlinks always use the original folder name, so each target can receive only one copy of that name. Use the unique ledger name with commands such as `skle update my-skill-2` or `skle remove my-skill-2`. Reimporting the same source reuses its existing ledger name.
 
 By default, every skill is selected for every enabled target; the TUI lets you choose targets per skill on this machine. If multiple selected skills have the same original name, sync blocks until you deselect the competing copies for that target in the TUI. Imports still succeed. Sync will not replace unrelated files, directories, or links already at a target path.
@@ -144,11 +148,14 @@ Run `skle` to open the dashboard. Its on-screen hints change with the current vi
 | --- | --- |
 | `l` / `e` | Import from a local path / Git source |
 | `r` / `R` | Rename the highlighted skill / refresh status and check configured sources |
+| `u` / `U` | Update the highlighted skill / all skills |
+| `o` / `z` | Overwrite a diverged skill from its source / undo the overwrite |
 | `Space` | Choose where the highlighted skill is adopted |
 | `c` / `x` | Keep an external skill as your own copy / preview removal |
 | `/` | Search; `t`, `s`, and `a` filter by state, source, and adoption |
 | `v` | Read the full `SKILL.md` |
 | `Tab` / `M` | Mark one skill / mark or unmark all for batch actions |
+| `?` / `q` | Show all keys / quit |
 
 Use arrow keys or `j`/`k` to move, `Enter` to focus the details pane, and `Esc` to return to the list. The details pane shows source state, target links, license notices, and configuration health. If a previously managed link is missing, the dashboard offers `Ctrl+R` to repair it. Local path entry has suggestions, and folders containing several skills open a picker before import.
 
