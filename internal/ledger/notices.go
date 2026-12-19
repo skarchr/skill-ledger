@@ -45,6 +45,25 @@ func materializeLocalWithNotices(sourceRoot, packageRoot string) (string, func()
 	return destination, cleanup, nil
 }
 
+const (
+	DiagnosticPackageFileIncluded = "package_file_included"
+	packageFileMessageFormat      = "include package file %q"
+)
+
+// PackageFileFromDiagnostic returns the package-relative path named by a
+// DiagnosticPackageFileIncluded diagnostic, so callers can list files without
+// repeating the message text.
+func PackageFileFromDiagnostic(diagnostic domain.Diagnostic) (string, bool) {
+	if diagnostic.Code != DiagnosticPackageFileIncluded {
+		return "", false
+	}
+	var file string
+	if _, err := fmt.Sscanf(diagnostic.Message, packageFileMessageFormat, &file); err != nil {
+		return "", false
+	}
+	return file, true
+}
+
 func appendNoticeDiagnostics(plan *domain.Plan, skill, packagePath string) error {
 	if err := packagefs.ValidateImport(packagePath); err != nil {
 		return err
@@ -54,7 +73,7 @@ func appendNoticeDiagnostics(plan *domain.Plan, skill, packagePath string) error
 		return err
 	}
 	for _, file := range files {
-		plan.Diagnostics = append(plan.Diagnostics, domain.Diagnostic{Code: "package_file_included", Severity: domain.SeverityInfo, Skill: skill, Message: fmt.Sprintf("include package file %q", file)})
+		plan.Diagnostics = append(plan.Diagnostics, domain.Diagnostic{Code: DiagnosticPackageFileIncluded, Severity: domain.SeverityInfo, Skill: skill, Message: fmt.Sprintf(packageFileMessageFormat, file)})
 	}
 	paths, err := packagefs.AttachedNoticePaths(packagePath)
 	if err != nil {

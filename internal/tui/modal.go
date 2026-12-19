@@ -893,7 +893,16 @@ func renderUpdateSummary(plan domain.Plan, width int) []string {
 
 	var overwrite, unavailable []domain.Diagnostic
 	var remaining []domain.Diagnostic
+	packageFiles := make(map[string][]string)
+	var packageSkills []string
 	for _, diagnostic := range plan.Diagnostics {
+		if file, ok := ledger.PackageFileFromDiagnostic(diagnostic); ok {
+			if _, seen := packageFiles[diagnostic.Skill]; !seen {
+				packageSkills = append(packageSkills, diagnostic.Skill)
+			}
+			packageFiles[diagnostic.Skill] = append(packageFiles[diagnostic.Skill], file)
+			continue
+		}
 		switch diagnostic.Code {
 		case ledger.DiagnosticUpdateSkippedDiverged:
 			overwrite = append(overwrite, diagnostic)
@@ -945,6 +954,19 @@ func renderUpdateSummary(plan domain.Plan, width int) []string {
 			}
 		}
 		lines = append(lines, styled...)
+	}
+	// Package files come last and without blank lines between them: a large
+	// package would otherwise push warnings out of view.
+	sort.Strings(packageSkills)
+	for _, skill := range packageSkills {
+		if len(lines) > 0 {
+			lines = append(lines, "")
+		}
+		files := packageFiles[skill]
+		lines = append(lines, wrappedFlushStatement(fmt.Sprintf("Files in %s (%d):", skill, len(files)), width, false)...)
+		for _, file := range files {
+			lines = append(lines, wrappedFlushBullet(file, width)...)
+		}
 	}
 	return lines
 }

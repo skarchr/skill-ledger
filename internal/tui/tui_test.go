@@ -3887,11 +3887,17 @@ func TestConfirmModalCapsHeightAndScrollsWithScrollbar(t *testing.T) {
 	diagnostics := make([]domain.Diagnostic, 0, 30)
 	for i := 1; i <= 30; i++ {
 		diagnostics = append(diagnostics, domain.Diagnostic{
+			Code:     ledger.DiagnosticPackageFileIncluded,
 			Severity: domain.SeverityInfo,
 			Skill:    "ui-ux-pro-max",
 			Message:  fmt.Sprintf("include package file \"data/file-%02d.csv\"", i),
 		})
 	}
+	diagnostics = append(diagnostics, domain.Diagnostic{
+		Severity: domain.SeverityWarning,
+		Skill:    "ui-ux-pro-max",
+		Message:  "upstream notice changed",
+	})
 	model := New(context.Background(), Runtime{})
 	model.mode = modeConfirm
 	model.width, model.height = 100, 30
@@ -3925,6 +3931,9 @@ func TestConfirmModalCapsHeightAndScrollsWithScrollbar(t *testing.T) {
 	}
 	if strings.Contains(topPlain, `data/file-30.csv`) {
 		t.Fatalf("top confirm modal unexpectedly shows bottom line:\n%s", topPlain)
+	}
+	if !regexp.MustCompile(`ui-ux-pro-max — upstream notice changed[^\n]*\n[^\n]*\n[^\n]*Files in ui-ux-pro-max \(30\):[^\n]*\n[^\n]*• data/file-01\.csv[^\n]*\n[^\n]*• data/file-02\.csv`).MatchString(topPlain) {
+		t.Fatalf("warning should precede a compact package file list:\n%s", topPlain)
 	}
 	if !strings.Contains(topModal, scrollbarThumb(true)) || !strings.HasSuffix(topLines[1], scrollbarThumb(true)) {
 		t.Fatalf("top confirm modal missing scrollbar thumb at top:\n%q", topModal)
