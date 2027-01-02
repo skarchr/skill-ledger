@@ -16,7 +16,7 @@ Please make sure tests and vet pass before opening a pull request, and add or up
 
 ## Releasing (maintainers)
 
-Releases are cut by pushing a version tag. The GitHub Actions workflow then runs the tests, builds archives for macOS and Linux on amd64 and arm64, and creates a GitHub release with the archives and a `checksums.txt` attached.
+Releases are cut by pushing a version tag. The GitHub Actions workflow then runs the tests, builds archives for macOS and Linux on amd64 and arm64, and creates a GitHub release with the archives and a `checksums.txt` attached. Finally, it updates the `skle` formula in [skarchr/homebrew-tap](https://github.com/skarchr/homebrew-tap) to the new version. Prerelease tags such as `v0.2.0-rc1` skip the Homebrew update.
 
 1. Make sure `main` is green and contains everything for the release.
 2. Optionally check the build locally: `make release VERSION=vX.Y.Z` writes the archives to `dist/`.
@@ -27,7 +27,9 @@ Releases are cut by pushing a version tag. The GitHub Actions workflow then runs
    git push origin vX.Y.Z
    ```
 
-4. Check the workflow run in the Actions tab and the new release page.
+4. Check the workflow run in the Actions tab, the new release page, and the new commit in the tap.
+
+The `update-homebrew` job pushes to the tap with a deploy key: the public key has write access on `homebrew-tap`, and the private key is the `HOMEBREW_TAP_DEPLOY_KEY` Actions secret in this repository. If only that job fails, the release itself is fine; fix the cause and re-run the failed job.
 
 Versions follow [semantic versioning](https://semver.org) and stay at `v0.x` while the tool is still changing. Moving to `v2` or later would require the module path to end in `/v2`.
 

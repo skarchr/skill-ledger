@@ -36,25 +36,50 @@ Run `skle` without a subcommand for the interactive terminal interface. You can 
 
 ## Install
 
-Skill Ledger supports macOS and Linux. Install the binary with Go 1.26 or newer:
+Skill Ledger supports macOS and Linux on amd64 and arm64. The command is called `skle`; run `skle --version` to see which version you have.
+
+### Homebrew
+
+```sh
+brew install skarchr/tap/skle
+```
+
+Use the full name as shown: Homebrew requires third-party taps to be trusted, and installing by full name trusts only this formula. To upgrade later:
+
+```sh
+brew update
+brew upgrade skle
+```
+
+### Go
+
+With Go 1.26 or newer:
 
 ```sh
 go install github.com/skarchr/skill-ledger/cmd/skle@latest
 ```
 
-`@latest` installs the newest tagged release. Replace it with a version such as `@v0.1.0` to pin one, or with `@main` for unreleased changes. Run `skle --version` to see which version you have.
+`@latest` installs the newest tagged release. Replace it with a version such as `@v0.1.0` to pin one, or with `@main` for unreleased changes.
 
-Without Go, download the archive for your platform from a [GitHub release](https://github.com/skarchr/skill-ledger/releases), check it against `checksums.txt`, and put the extracted `skle` binary in a directory on your `PATH`. Archives are available for macOS and Linux on amd64 and arm64. The macOS binaries are not notarized, so if you downloaded the archive with a browser, clear the quarantine flag before the first run:
+If you install with both Homebrew and Go, `which -a skle` shows which copy runs first.
+
+### Release archive
+
+Download the archive for your platform from a [GitHub release](https://github.com/skarchr/skill-ledger/releases), check it against `checksums.txt`, and put the extracted `skle` binary in a directory on your `PATH`. The macOS binaries are not notarized, so if you downloaded the archive with a browser, clear the quarantine flag before the first run:
 
 ```sh
 xattr -d com.apple.quarantine skle
 ```
 
-To build this checkout instead:
+### From source
+
+To build this checkout:
 
 ```sh
 go build -o skle ./cmd/skle
 ```
+
+### Requirements
 
 Git 2.39 or newer is needed at runtime for Git-backed imports. The installed program is a single binary; Git is its only external runtime dependency.
 

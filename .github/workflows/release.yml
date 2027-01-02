@@ -40,3 +40,32 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/checksums.txt --verify-tag --generate-notes
+
+  update-homebrew:
+    # Prerelease tags such as v0.2.0-rc1 stay out of Homebrew.
+    if: ${{ !contains(github.ref_name, '-') }}
+    needs: release-builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: skarchr/homebrew-tap
+          ssh-key: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+          path: tap
+      - name: Update formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release download "$TAG" --pattern checksums.txt
+          ./scripts/update-formula.sh tap/Formula/skle.rb
+          cd tap
+          if git diff --quiet; then
+            echo "Formula already points at $TAG"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "skle ${TAG#v}"
+          git push
